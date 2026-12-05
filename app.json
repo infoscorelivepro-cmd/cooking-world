@@ -5,16 +5,49 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
-    "splash": {
-      "resizeMode": "contain",
-      "backgroundColor": "#1a0f0a"
-    },
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.cookingworld.game"
+      "supportsTablet": false,
+      "bundleIdentifier": "com.cookingworld.game",
+      "buildNumber": "1",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
-      "package": "com.cookingworld.game"
+      "package": "com.cookingworld.game",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/splash-icon.png",
+        "backgroundColor": "#f97316"
+      }
+    },
+    "plugins": [
+      "expo-status-bar",
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511",
+          "userTrackingUsageDescription": "Usiamo questo identificativo per mostrarti annunci più pertinenti. Il gioco resta gratuito grazie alla pubblicità."
+        }
+      ],
+      "expo-audio",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "backgroundColor": "#1a0f0a"
+        }
+      ],
+      "expo-font"
+    ],
+    "icon": "./assets/icon.png",
+    "owner": "maxnapol17",
+    "extra": {
+      "eas": {
+        "projectId": "55686004-7a0e-4f3e-ac53-20c70fb0a3c2"
+      }
     }
   }
 }
