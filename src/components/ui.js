@@ -1,32 +1,82 @@
 import React, { useRef } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
-import { COLORS, shadow } from '../theme';
+import { LinearGradient } from 'expo-linear-gradient';
+import { BG, CANDY, COLORS, F, outline, shadow } from '../theme';
 import SoundService from '../../lib/SoundService';
 
-// Bottone con effetto pressione + suono
-export function Btn({ title, onPress, color = COLORS.orange, style, textStyle, small, disabled, sound = 'tap', children }) {
-  const s = useRef(new Animated.Value(1)).current;
-  const to = (v) => Animated.spring(s, { toValue: v, friction: 4, tension: 300, useNativeDriver: true }).start();
+export function T({ style, children, b, ...rest }) {
+  return <Text {...rest} style={[{ fontFamily: b ? F.b : F.sb, color: COLORS.text }, style]}>{children}</Text>;
+}
+
+// Sfondo a gradiente con motivo di cibo appena visibile
+const PATTERN = ['🍕', '🍔', '🍣', '🧁', '🥐', '🍩', '🌮', '🍜'];
+export function ScreenBg({ colors = BG.home, pattern = true, children }) {
+  return (
+    <LinearGradient colors={colors} style={StyleSheet.absoluteFill} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }}>
+      {pattern ? (
+        <View pointerEvents="none" style={styles.pattern}>
+          {Array.from({ length: 48 }, (_, i) => (
+            <Text key={i} style={[styles.patternItem, { transform: [{ rotate: `${(i % 5) * 15 - 30}deg` }] }]}>
+              {PATTERN[i % PATTERN.length]}
+            </Text>
+          ))}
+        </View>
+      ) : null}
+      {children}
+    </LinearGradient>
+  );
+}
+
+// Bottone "caramella": gradiente, bordo 3D, riflesso lucido
+export function Btn({ title, onPress, color = 'green', style, textStyle, small, big, disabled, sound = 'tap', children }) {
+  const s = useRef(new Animated.Value(0)).current;
+  const [top, bottom, edge] = CANDY[color] || CANDY.green;
+  const press = (v) => Animated.spring(s, { toValue: v, friction: 5, tension: 300, useNativeDriver: true }).start();
+  const h = small ? 40 : big ? 68 : 54;
+  const depth = small ? 4 : 6;
   return (
     <Pressable
       disabled={disabled}
-      onPressIn={() => to(0.94)}
-      onPressOut={() => to(1)}
+      onPressIn={() => press(1)}
+      onPressOut={() => press(0)}
       onPress={() => { if (sound) SoundService.play(sound); onPress?.(); }}
+      style={[{ opacity: disabled ? 0.5 : 1 }, style]}
     >
-      <Animated.View style={[styles.btn, small && styles.btnSmall, { backgroundColor: color, opacity: disabled ? 0.4 : 1, transform: [{ scale: s }] }, style]}>
-        {children || <Text style={[styles.btnTxt, small && { fontSize: 14 }, textStyle]}>{title}</Text>}
-      </Animated.View>
+      <View style={[styles.btnEdge, { backgroundColor: edge, borderRadius: h / 2.4, paddingBottom: depth }]}>
+        <Animated.View style={{ transform: [{ translateY: s.interpolate({ inputRange: [0, 1], outputRange: [0, depth - 1] }) }] }}>
+          <LinearGradient colors={[top, bottom]} style={[styles.btn, { minHeight: h, borderRadius: h / 2.4, paddingHorizontal: small ? 16 : 26 }]}>
+            <View style={[styles.gloss, { borderRadius: h / 2.4 }]} />
+            {children || (
+              <Text style={[styles.btnTxt, { fontSize: small ? 16 : big ? 28 : 21 }, outline(edge, small ? 2 : 3), textStyle]}>{title}</Text>
+            )}
+          </LinearGradient>
+        </Animated.View>
+      </View>
     </Pressable>
   );
 }
 
+// Valuta in alto (monete, gemme)
 export function Pill({ icon, value, onPress }) {
   return (
     <Pressable onPress={onPress} style={styles.pill}>
-      <Text style={styles.pillIcon}>{icon}</Text>
+      <View style={styles.pillIcon}><Text style={{ fontSize: 22 }}>{icon}</Text></View>
       <Text style={styles.pillTxt}>{value}</Text>
-      {onPress ? <Text style={styles.pillPlus}>+</Text> : null}
+      {onPress ? <LinearGradient colors={CANDY.green.slice(0, 2)} style={styles.pillPlus}><Text style={styles.pillPlusTxt}>+</Text></LinearGradient> : null}
+    </Pressable>
+  );
+}
+
+export function RoundBtn({ icon, onPress, color = 'cream', size = 46, badge }) {
+  const [top, bottom, edge] = CANDY[color];
+  return (
+    <Pressable onPress={() => { SoundService.play('tap'); onPress?.(); }} hitSlop={6}>
+      <View style={{ backgroundColor: edge, borderRadius: size / 2, paddingBottom: 4 }}>
+        <LinearGradient colors={[top, bottom]} style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ fontSize: size * 0.5 }}>{icon}</Text>
+        </LinearGradient>
+      </View>
+      <Badge n={badge} />
     </Pressable>
   );
 }
@@ -36,42 +86,73 @@ export function Badge({ n }) {
   return <View style={styles.badge}><Text style={styles.badgeTxt}>{n}</Text></View>;
 }
 
-export function Stars({ n, size = 18, max = 3 }) {
+// Pannello crema con bordo
+export function Panel({ children, style }) {
   return (
-    <Text style={{ fontSize: size }}>
-      {Array.from({ length: max }, (_, i) => (i < n ? '⭐' : '☆')).join('')}
-    </Text>
+    <View style={[styles.panelEdge, style]}>
+      <View style={styles.panel}>{children}</View>
+    </View>
   );
 }
 
-export function Sheet({ title, children, onClose, closeLabel = 'Close' }) {
+// Nastro con titolo
+export function Ribbon({ title, color = 'orange', style }) {
+  const [top, bottom, edge] = CANDY[color];
+  return (
+    <View style={[{ alignItems: 'center' }, style]}>
+      <View style={{ backgroundColor: edge, borderRadius: 16, paddingBottom: 5, ...shadow }}>
+        <LinearGradient colors={[top, bottom]} style={styles.ribbon}>
+          <Text style={[styles.ribbonTxt, outline(edge, 3)]}>{title}</Text>
+        </LinearGradient>
+      </View>
+    </View>
+  );
+}
+
+// Finestra modale: pannello con nastro e X di chiusura
+export function Sheet({ title, children, onClose, color = 'orange' }) {
   return (
     <View style={styles.sheetBg}>
-      <View style={styles.sheet}>
-        <View style={styles.handle} />
-        {title ? <Text style={styles.sheetTitle}>{title}</Text> : null}
-        {children}
+      <View style={{ marginTop: 26 }}>
+        <Panel style={{ paddingTop: 30 }}>
+          {children}
+        </Panel>
+        <Ribbon title={title} color={color} style={styles.sheetRibbon} />
         {onClose ? (
-          <Pressable onPress={onClose} hitSlop={10}><Text style={styles.close}>{closeLabel}</Text></Pressable>
+          <View style={styles.sheetClose}><RoundBtn icon="✖️" color="red" size={40} onPress={onClose} /></View>
         ) : null}
       </View>
     </View>
   );
 }
 
+export function Stars({ n, size = 18 }) {
+  return (
+    <View style={{ flexDirection: 'row' }}>
+      {[1, 2, 3].map((i) => <Text key={i} style={{ fontSize: size, opacity: i <= n ? 1 : 0.25 }}>⭐</Text>)}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  btn: { paddingHorizontal: 28, paddingVertical: 14, borderRadius: 16, alignItems: 'center', justifyContent: 'center', ...shadow },
-  btnSmall: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: 12 },
-  btnTxt: { color: '#fff', fontSize: 18, fontWeight: '900', letterSpacing: 0.5 },
-  pill: { flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.surface, borderRadius: 20, paddingLeft: 8, paddingRight: 10, paddingVertical: 5, borderWidth: 1, borderColor: COLORS.border },
-  pillIcon: { fontSize: 16, marginRight: 4 },
-  pillTxt: { color: COLORS.text, fontWeight: '800', fontSize: 15 },
-  pillPlus: { color: COLORS.gold, fontWeight: '900', marginLeft: 6 },
-  badge: { position: 'absolute', top: -6, right: -6, backgroundColor: COLORS.red, minWidth: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  badgeTxt: { color: '#fff', fontSize: 11, fontWeight: '900' },
-  sheetBg: { flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: COLORS.surface2, padding: 20, paddingBottom: 32, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '85%' },
-  handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: COLORS.dim, marginBottom: 12 },
-  sheetTitle: { color: COLORS.text, fontSize: 22, fontWeight: '900', textAlign: 'center', marginBottom: 12 },
-  close: { color: COLORS.muted, textAlign: 'center', marginTop: 14, fontSize: 15 },
+  pattern: { ...StyleSheet.absoluteFillObject, flexDirection: 'row', flexWrap: 'wrap', opacity: 0.09, padding: 10, overflow: 'hidden' },
+  patternItem: { fontSize: 34, width: '16.6%', textAlign: 'center', marginVertical: 18 },
+  btnEdge: { ...shadow },
+  btn: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  gloss: { position: 'absolute', top: 3, left: 8, right: 8, height: '42%', backgroundColor: 'rgba(255,255,255,0.35)' },
+  btnTxt: { color: '#fff', fontFamily: F.b, letterSpacing: 0.5 },
+  pill: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(90,46,18,0.55)', borderRadius: 22, paddingRight: 4, height: 38, minWidth: 112, borderWidth: 2, borderColor: 'rgba(255,255,255,0.5)' },
+  pillIcon: { width: 40, height: 40, marginLeft: -6, alignItems: 'center', justifyContent: 'center' },
+  pillTxt: { flex: 1, color: '#fff', fontFamily: F.b, fontSize: 18, textAlign: 'center' },
+  pillPlus: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#fff' },
+  pillPlusTxt: { color: '#fff', fontFamily: F.b, fontSize: 18, lineHeight: 22 },
+  badge: { position: 'absolute', top: -6, right: -6, backgroundColor: COLORS.red, minWidth: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderWidth: 2, borderColor: '#fff' },
+  badgeTxt: { color: '#fff', fontSize: 11, fontFamily: F.b },
+  panelEdge: { backgroundColor: COLORS.creamEdge, borderRadius: 28, padding: 5, ...shadow, shadowOpacity: 0.45, shadowRadius: 14 },
+  panel: { backgroundColor: COLORS.cream, borderRadius: 24, padding: 16, borderWidth: 2, borderColor: '#fffdf6' },
+  ribbon: { paddingHorizontal: 34, paddingVertical: 8, borderRadius: 16, minWidth: 200, alignItems: 'center' },
+  ribbonTxt: { color: '#fff', fontFamily: F.b, fontSize: 26, letterSpacing: 1 },
+  sheetBg: { flex: 1, backgroundColor: 'rgba(40,18,5,0.65)', justifyContent: 'center', padding: 18 },
+  sheetRibbon: { position: 'absolute', top: -26, left: 0, right: 0 },
+  sheetClose: { position: 'absolute', top: -14, right: -8 },
 });

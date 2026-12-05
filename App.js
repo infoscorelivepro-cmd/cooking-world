@@ -3,6 +3,7 @@ import { Alert, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFonts, Fredoka_500Medium, Fredoka_600SemiBold, Fredoka_700Bold } from '@expo-google-fonts/fredoka';
 import AdService from './lib/AdService';
 import IAPService, { PRODUCTS } from './lib/IAPService';
 import SoundService from './lib/SoundService';
@@ -21,6 +22,7 @@ import {
 const SAVE_KEY = 'cooking_world';
 
 export default function App() {
+  const [fontsLoaded] = useFonts({ Fredoka_500Medium, Fredoka_600SemiBold, Fredoka_700Bold });
   // Progressi salvati
   const [unlocked, setUnlocked] = useState(1);
   const [coins, setCoins] = useState(500);
@@ -187,15 +189,15 @@ export default function App() {
   const rows = useMemo(() => leaderboard(playerScore(stars, unlocked)), [stars, unlocked]);
   const close = () => setModal(null);
 
-  if (!loaded) return <View style={styles.root} />;
+  if (!loaded || !fontsLoaded) return <View style={styles.root} />;
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={styles.root}>
-        <StatusBar style="light" />
+      <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+        <StatusBar style="dark" />
         {screen === 'home' && (
           <Home
-            coins={coins} gems={gems} noAds={noAds} unlocked={unlocked}
+            coins={coins} gems={gems} noAds={noAds} unlocked={unlocked} stars={stars}
             dailyReady={dStatus.canClaim} missionsReady={claimableMissions(missions)}
             onPlay={() => startLevel(Math.min(unlocked, 100))}
             onLevels={() => setScreen('levels')}
@@ -237,5 +239,5 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: COLORS.bg },
+  root: { flex: 1, backgroundColor: '#ff9a3c' },
 });

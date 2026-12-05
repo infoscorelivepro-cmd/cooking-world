@@ -39,7 +39,8 @@
           "imageWidth": 200,
           "backgroundColor": "#1a0f0a"
         }
-      ]
+      ],
+      "expo-font"
     ],
     "icon": "./assets/icon.png"
   }

@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import { COLORS, shadow } from '../theme';
+import { Animated, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { BG, CANDY, COLORS, F, outline, shadow } from '../theme';
 import { ING, MAX_PLATE, WORLDS, starsFor } from '../data';
-import { Btn, Sheet } from '../components/ui';
+import { Btn, RoundBtn, ScreenBg, Sheet, T } from '../components/ui';
+import OutlineText from '../components/Logo';
 import Pop from '../components/Pop';
 import AdService, { AdBanner } from '../../lib/AdService';
 import SoundService from '../../lib/SoundService';
@@ -11,35 +13,65 @@ import { REWARDED_BONUS_SECONDS } from '../../lib/config';
 const WRONG_PENALTY = 3;
 const PEEK_COST = 2;
 const CONTINUE_GEMS = 5;
+const FACES = ['🧑', '👩', '🧔', '👵', '👨‍🦰', '👧', '🧑‍🦱', '👴', '👩‍🦳', '🧒'];
 
-function OrderCard({ recipe, done, hidden, onPeek }) {
+function Customer({ recipe, done, hidden, onPeek, face }) {
   const s = useRef(new Animated.Value(1)).current;
+  const bob = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.loop(Animated.sequence([
+      Animated.timing(bob, { toValue: 1, duration: 900 + Math.random() * 500, useNativeDriver: true }),
+      Animated.timing(bob, { toValue: 0, duration: 900 + Math.random() * 500, useNativeDriver: true }),
+    ])).start();
+  }, []);
   useEffect(() => {
     if (done) {
       Animated.sequence([
-        Animated.spring(s, { toValue: 1.2, friction: 3, tension: 200, useNativeDriver: true }),
-        Animated.spring(s, { toValue: 0.92, friction: 5, useNativeDriver: true }),
+        Animated.spring(s, { toValue: 1.25, friction: 3, tension: 220, useNativeDriver: true }),
+        Animated.spring(s, { toValue: 1, friction: 4, useNativeDriver: true }),
       ]).start();
     }
   }, [done]);
   return (
-    <Pressable onPress={hidden && !done ? onPeek : undefined}>
-      <Animated.View style={[styles.order, done && styles.orderDone, { transform: [{ scale: s }] }]}>
-        <Text style={styles.orderIcon}>{recipe.icon}</Text>
-        <Text style={styles.orderName} numberOfLines={1}>{recipe.name}</Text>
-        <View style={styles.orderIngs}>
-          {recipe.ingredients.map((k, i) => (
-            <Text key={i} style={styles.orderIng}>{hidden && !done ? '❓' : ING[k]}</Text>
-          ))}
-        </View>
-        {done ? <View style={styles.check}><Text style={styles.checkTxt}>✓</Text></View> : null}
+    <Pressable onPress={hidden && !done ? onPeek : undefined} style={styles.customer}>
+      <Animated.View style={[styles.bubble, done && styles.bubbleDone, { transform: [{ scale: s }] }]}>
+        {done ? (
+          <Text style={styles.happy}>💚</Text>
+        ) : (
+          <>
+            <Text style={styles.dish}>{recipe.icon}</Text>
+            <View style={styles.recipeRow}>
+              {recipe.ingredients.map((k, i) => (
+                <Text key={i} style={styles.recipeIng}>{hidden ? '❓' : ING[k]}</Text>
+              ))}
+            </View>
+          </>
+        )}
+        <View style={[styles.tail, done && { borderTopColor: '#d8ffc9' }]} />
       </Animated.View>
+      <Animated.Text style={[styles.face, { transform: [{ translateY: bob.interpolate({ inputRange: [0, 1], outputRange: [0, -3] }) }] }]}>
+        {done ? '😋' : face}
+      </Animated.Text>
     </Pressable>
   );
 }
 
-function PlateItem({ k }) {
-  return <Pop from={0.2}><Text style={styles.plateIng}>{ING[k]}</Text></Pop>;
+function PlateItem({ k, i }) {
+  return <Pop from={0.1} style={{ marginLeft: i ? -8 : 0 }}><Text style={styles.plateIng}>{ING[k]}</Text></Pop>;
+}
+
+function IngTile({ k, onPress }) {
+  const s = useRef(new Animated.Value(0)).current;
+  const go = (v) => Animated.spring(s, { toValue: v, friction: 4, tension: 400, useNativeDriver: true }).start();
+  return (
+    <Pressable onPressIn={() => go(1)} onPressOut={() => go(0)} onPress={onPress}>
+      <Animated.View style={[styles.bowlEdge, { transform: [{ scale: s.interpolate({ inputRange: [0, 1], outputRange: [1, 0.88] }) }] }]}>
+        <LinearGradient colors={['#ffffff', '#f6e7cf']} style={styles.bowl}>
+          <Text style={styles.ingTxt}>{ING[k]}</Text>
+        </LinearGradient>
+      </Animated.View>
+    </Pressable>
+  );
 }
 
 export default function Game({ level, gems, onWin, onBack, onRetry, onSpendGems, onVideoWatched, onDishServed }) {
@@ -89,6 +121,7 @@ export default function Game({ level, gems, onWin, onBack, onRetry, onSpendGems,
     return () => clearTimeout(t);
   }, []);
 
+  const doneCountNow = () => orders.filter((o) => o.done).length;
   const showFloater = (text, color) => {
     setFloater({ text, color, key: Date.now() });
     setTimeout(() => setFloater(null), 900);
@@ -110,7 +143,7 @@ export default function Game({ level, gems, onWin, onBack, onRetry, onSpendGems,
       const next = orders.map((o, i) => (i === idx ? { ...o, done: true } : o));
       setOrders(next);
       setPlate([]);
-      showFloater(`${orders[idx].recipe.icon} Served!`, COLORS.green);
+      showFloater(["Yummy!", "Great!", "Perfect!", "Delicious!"][doneCountNow() % 4], "#7dff4a");
       if (next.every((o) => o.done)) {
         finished.current = true;
         setRunning(false);
@@ -121,7 +154,7 @@ export default function Game({ level, gems, onWin, onBack, onRetry, onSpendGems,
       SoundService.play('wrong');
       setMistakes((m) => m + 1);
       setTime((t) => Math.max(0, t - WRONG_PENALTY));
-      showFloater(`Wrong order! -${WRONG_PENALTY}s`, COLORS.red);
+      showFloater(`Wrong! -${WRONG_PENALTY}s`, "#ff6b5e");
       Animated.sequence(
         [12, -12, 8, -8, 0].map((v) => Animated.timing(shake, { toValue: v, duration: 50, useNativeDriver: true })),
       ).start();
@@ -160,79 +193,93 @@ export default function Game({ level, gems, onWin, onBack, onRetry, onSpendGems,
   };
 
   const pct = Math.min(1, time / level.time);
-  const timerColor = time <= 10 ? COLORS.red : time <= level.time * 0.4 ? COLORS.orange : COLORS.green;
+  const timerColors = time <= 10 ? CANDY.red : time <= level.time * 0.4 ? CANDY.orange : CANDY.green;
   const doneCount = orders.filter((o) => o.done).length;
 
   return (
     <View style={{ flex: 1 }}>
-      {/* Barra superiore */}
+      <ScreenBg colors={BG[level.world]} />
+      {/* Tenda del ristorante */}
+      <View style={styles.awning}>
+        {Array.from({ length: 12 }, (_, i) => (
+          <View key={i} style={[styles.stripe, { backgroundColor: i % 2 ? '#fff' : world.color }]} />
+        ))}
+      </View>
+
+      {/* HUD */}
       <View style={styles.top}>
-        <Pressable onPress={onBack} hitSlop={12}><Text style={styles.back}>←</Text></Pressable>
+        <RoundBtn icon="⬅️" onPress={onBack} size={42} />
         <View style={{ alignItems: 'center' }}>
-          <Text style={styles.lvlTitle}>Level {level.id}</Text>
-          <Text style={[styles.worldName, { color: world.color }]}>{world.icon} {world.name}</Text>
+          <OutlineText text={`Level ${level.id}`} size={26} width={2.5} depth={3} />
+          <View style={styles.worldTag}><Text style={styles.worldTxt}>{world.icon} {world.name}</Text></View>
         </View>
-        <Animated.View style={[styles.timer, { borderColor: timerColor, transform: [{ scale: pulse }] }]}>
-          <Text style={[styles.timerTxt, { color: timerColor }]}>⏱ {time}s</Text>
+        <Animated.View style={{ transform: [{ scale: pulse }] }}>
+          <View style={[styles.timerEdge, { backgroundColor: timerColors[2] }]}>
+            <LinearGradient colors={timerColors.slice(0, 2)} style={styles.timer}>
+              <Text style={[styles.timerTxt, outline(timerColors[2], 2)]}>⏱ {time}</Text>
+            </LinearGradient>
+          </View>
         </Animated.View>
       </View>
-      <View style={styles.bar}><View style={[styles.barFill, { width: `${pct * 100}%`, backgroundColor: timerColor }]} /></View>
+      <View style={styles.bar}>
+        <LinearGradient colors={timerColors.slice(0, 2)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.barFill, { width: `${pct * 100}%` }]} />
+      </View>
 
-      {/* Ordini */}
-      <Text style={styles.section}>ORDERS {doneCount}/{orders.length}{hidden && !peek ? '  ·  tap a card to peek (-2s)' : ''}</Text>
-      <View style={styles.orders}>
+      {/* Clienti */}
+      <View style={{ flex: 0.5 }} />
+      <View style={styles.ordersHead}>
+        <Text style={styles.ordersTxt}>Orders {doneCount}/{orders.length}</Text>
+        {hidden && !peek ? <Text style={styles.peekTxt}>👀 Tap a customer to peek (-{PEEK_COST}s)</Text> : null}
+      </View>
+      <View style={styles.customers}>
         {orders.map((o, i) => (
-          <OrderCard key={i} recipe={o.recipe} done={o.done} hidden={hidden && !peek} onPeek={doPeek} />
+          <Customer key={i} recipe={o.recipe} done={o.done} hidden={hidden && !peek} onPeek={doPeek} face={FACES[(level.id + i * 3) % FACES.length]} />
         ))}
       </View>
-
-      {/* Piatto */}
-      <Animated.View style={[styles.plateWrap, { transform: [{ translateX: shake }] }]}>
-        <View style={styles.plate}>
-          <View style={styles.plateInner}>
-            {plate.length === 0
-              ? <Text style={styles.plateHint}>Tap ingredients{'\n'}in the right order</Text>
-              : plate.map((k, i) => <PlateItem key={`${i}-${k}`} k={k} />)}
-          </View>
-        </View>
-        {floater ? (
-          <Pop key={floater.key} style={styles.floater}><Text style={[styles.floaterTxt, { color: floater.color }]}>{floater.text}</Text></Pop>
-        ) : null}
-      </Animated.View>
-      <View style={styles.actions}>
-        <Btn small color={COLORS.surface2} title="🗑 Clear" onPress={() => setPlate([])} disabled={!plate.length} />
-        <Btn color={COLORS.green} title="SERVE 🍽️" onPress={serve} disabled={!plate.length} sound={null} style={{ paddingHorizontal: 36 }} />
-      </View>
-
-      {/* Bancone ingredienti */}
-      <View style={styles.counter}>
-        {level.counter.map((k) => (
-          <Pressable key={k} onPress={() => add(k)} style={({ pressed }) => [styles.ing, pressed && { transform: [{ scale: 0.9 }] }]}>
-            <Text style={styles.ingTxt}>{ING[k]}</Text>
-          </Pressable>
-        ))}
-      </View>
+      <View style={styles.diningCounter} />
 
       <View style={{ flex: 1 }} />
-      <View style={styles.bottomRow}>
-        <Btn small color={COLORS.orange} onPress={() => extraTime(false)}>
-          <Text style={styles.rewTxt}>▶ Watch video  +{REWARDED_BONUS_SECONDS}s</Text>
-        </Btn>
+
+      {/* Bancone in legno con piatto */}
+      <View style={styles.counterArea}>
+        <Animated.View style={[styles.plateWrap, { transform: [{ translateX: shake }] }]}>
+          <View style={styles.plateShadow} />
+          <LinearGradient colors={['#ffffff', '#e9e2d8']} style={styles.plate}>
+            <LinearGradient colors={['#f4efe8', '#ffffff']} style={styles.plateInner}>
+              {plate.length === 0
+                ? <Text style={styles.plateHint}>Tap ingredients{'\n'}in order</Text>
+                : plate.map((k, i) => <PlateItem key={`${i}-${k}`} k={k} i={i} />)}
+            </LinearGradient>
+          </LinearGradient>
+          {floater ? (
+            <Pop key={floater.key} style={styles.floater}><OutlineText text={floater.text} size={22} color={floater.color} width={2} depth={2} /></Pop>
+          ) : null}
+        </Animated.View>
+        <View style={styles.actions}>
+          <RoundBtn icon="🗑️" color="red" size={50} onPress={() => setPlate([])} />
+          <Btn title="SERVE" color="green" onPress={serve} disabled={!plate.length} sound={null} style={{ width: 170 }} />
+          <RoundBtn icon="🎬" color="blue" size={50} onPress={() => extraTime(false)} />
+        </View>
+        <LinearGradient colors={['#c98a52', '#a5652f', '#8a4f22']} style={styles.counter}>
+          <View style={styles.counterTop} />
+          <View style={styles.tiles}>
+            {level.counter.map((k) => <IngTile key={k} k={k} onPress={() => add(k)} />)}
+          </View>
+        </LinearGradient>
       </View>
       <AdBanner />
 
       {/* Tempo scaduto */}
       <Modal visible={lost} transparent animationType="fade">
-        <Sheet title="⏰ Time's up!">
-          <Text style={styles.loseTxt}>{doneCount}/{orders.length} orders served. Keep cooking?</Text>
+        <Sheet title="Time's up!" color="red">
+          <Text style={{ fontSize: 64, textAlign: 'center' }}>⏰</Text>
+          <T style={styles.loseTxt}>{doneCount}/{orders.length} customers served.{'\n'}Keep cooking?</T>
           {!usedVideo ? (
-            <Btn color={COLORS.orange} title={`▶ Watch video  +${REWARDED_BONUS_SECONDS}s`} onPress={() => extraTime(true)} style={styles.loseBtn} />
+            <Btn color="blue" title={`🎬 +${REWARDED_BONUS_SECONDS}s FREE`} onPress={() => extraTime(true)} style={styles.loseBtn} />
           ) : null}
-          <Btn color={COLORS.surface} onPress={continueWithGems} disabled={gems < CONTINUE_GEMS} style={styles.loseBtn}>
-            <Text style={styles.rewTxt}>💎 {CONTINUE_GEMS}  Continue +15s</Text>
-          </Btn>
-          <Btn color={COLORS.green} title="↻ Retry" onPress={onRetry} style={styles.loseBtn} />
-          <Pressable onPress={onBack}><Text style={styles.quit}>Quit</Text></Pressable>
+          <Btn color="purple" title={`💎 ${CONTINUE_GEMS}  +15s`} onPress={continueWithGems} disabled={gems < CONTINUE_GEMS} style={styles.loseBtn} />
+          <Btn color="orange" title="↻ Retry" onPress={onRetry} style={styles.loseBtn} />
+          <Pressable onPress={onBack}><T style={styles.quit}>Quit</T></Pressable>
         </Sheet>
       </Modal>
     </View>
@@ -240,38 +287,46 @@ export default function Game({ level, gems, onWin, onBack, onRetry, onSpendGems,
 }
 
 const styles = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 8 },
-  back: { color: COLORS.text, fontSize: 28, width: 40 },
-  lvlTitle: { color: COLORS.text, fontSize: 20, fontWeight: '900' },
-  worldName: { fontSize: 12, fontWeight: '700' },
-  timer: { borderWidth: 2, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 4, minWidth: 74, alignItems: 'center', backgroundColor: COLORS.surface },
-  timerTxt: { fontWeight: '900', fontSize: 15 },
-  bar: { height: 6, backgroundColor: COLORS.surface, marginHorizontal: 16, marginTop: 10, borderRadius: 3, overflow: 'hidden' },
-  barFill: { height: '100%', borderRadius: 3 },
-  section: { color: COLORS.dim, fontSize: 11, fontWeight: '800', letterSpacing: 1, marginLeft: 16, marginTop: 12 },
-  orders: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, paddingHorizontal: 10, marginTop: 6 },
-  order: { width: 104, backgroundColor: COLORS.surface, borderRadius: 14, padding: 8, alignItems: 'center', borderWidth: 1, borderColor: COLORS.border, ...shadow },
-  orderDone: { opacity: 0.45, borderColor: COLORS.green },
-  orderIcon: { fontSize: 30 },
-  orderName: { color: COLORS.text, fontSize: 11, fontWeight: '800', marginTop: 2 },
-  orderIngs: { flexDirection: 'row', marginTop: 4, backgroundColor: 'rgba(0,0,0,0.25)', borderRadius: 8, paddingHorizontal: 4, paddingVertical: 2 },
-  orderIng: { fontSize: 15, marginHorizontal: 1 },
-  check: { position: 'absolute', top: -6, right: -6, backgroundColor: COLORS.green, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  checkTxt: { color: '#fff', fontWeight: '900' },
-  plateWrap: { alignItems: 'center', marginTop: 14 },
-  plate: { width: 200, height: 110, borderRadius: 100, backgroundColor: '#e7dccf', alignItems: 'center', justifyContent: 'center', ...shadow },
-  plateInner: { width: 170, height: 84, borderRadius: 90, backgroundColor: '#f8f1e7', borderWidth: 2, borderColor: '#d6c7b5', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
-  plateIng: { fontSize: 32 },
-  plateHint: { color: '#a08c78', fontSize: 11, textAlign: 'center', fontWeight: '600' },
-  floater: { position: 'absolute', top: -10, backgroundColor: 'rgba(0,0,0,0.75)', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 12 },
-  floaterTxt: { fontWeight: '900', fontSize: 14 },
-  actions: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 12, marginTop: 14 },
-  counter: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 16, paddingHorizontal: 12, paddingVertical: 12, marginHorizontal: 12, backgroundColor: '#5a3a26', borderRadius: 18, borderTopWidth: 4, borderTopColor: '#7a5238' },
-  ing: { width: 62, height: 62, backgroundColor: '#f3e6d4', borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 4, borderBottomColor: '#c9b296' },
-  ingTxt: { fontSize: 32 },
-  bottomRow: { alignItems: 'center', marginBottom: 8 },
-  rewTxt: { color: '#fff', fontWeight: '800', fontSize: 14 },
-  loseTxt: { color: COLORS.muted, textAlign: 'center', marginBottom: 12 },
-  loseBtn: { marginTop: 8 },
-  quit: { color: COLORS.muted, textAlign: 'center', marginTop: 16 },
+  awning: { position: 'absolute', top: 0, left: 0, right: 0, height: 22, flexDirection: 'row', opacity: 0.9 },
+  stripe: { flex: 1, borderBottomLeftRadius: 12, borderBottomRightRadius: 12 },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingTop: 26 },
+  worldTag: { backgroundColor: 'rgba(90,46,18,0.5)', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 2, marginTop: 2 },
+  worldTxt: { color: '#fff', fontFamily: F.sb, fontSize: 12 },
+  timerEdge: { borderRadius: 18, paddingBottom: 4, ...shadow },
+  timer: { borderRadius: 18, paddingHorizontal: 12, height: 40, justifyContent: 'center', minWidth: 78, alignItems: 'center', borderWidth: 2, borderColor: 'rgba(255,255,255,0.6)' },
+  timerTxt: { color: '#fff', fontFamily: F.b, fontSize: 20 },
+  bar: { height: 12, backgroundColor: 'rgba(90,46,18,0.35)', marginHorizontal: 18, marginTop: 10, borderRadius: 6, overflow: 'hidden', borderWidth: 2, borderColor: 'rgba(255,255,255,0.6)' },
+  barFill: { height: '100%', borderRadius: 6 },
+  ordersHead: { alignItems: 'center', marginBottom: 8 },
+  diningCounter: { height: 16, marginHorizontal: 18, marginTop: -4, borderRadius: 8, backgroundColor: 'rgba(90,46,18,0.25)', borderTopWidth: 3, borderTopColor: 'rgba(255,255,255,0.5)' },
+  ordersTxt: { color: '#fff', fontFamily: F.b, fontSize: 15, ...outline('rgba(90,46,18,0.6)', 2) },
+  peekTxt: { color: '#fff', fontFamily: F.sb, fontSize: 12, marginTop: 2 },
+  customers: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', paddingHorizontal: 6, marginTop: 4 },
+  customer: { width: 118, alignItems: 'center', marginBottom: 2 },
+  bubble: { backgroundColor: '#fff', borderRadius: 20, paddingHorizontal: 8, paddingVertical: 8, alignItems: 'center', minWidth: 104, minHeight: 88, justifyContent: 'center', borderWidth: 3, borderColor: COLORS.creamEdge, ...shadow },
+  bubbleDone: { backgroundColor: '#d8ffc9', borderColor: COLORS.green },
+  tail: { position: 'absolute', bottom: -12, width: 0, height: 0, borderLeftWidth: 9, borderRightWidth: 9, borderTopWidth: 12, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderTopColor: '#fff' },
+  dish: { fontSize: 38 },
+  recipeRow: { flexDirection: 'row', backgroundColor: COLORS.cream2, borderRadius: 10, paddingHorizontal: 4, paddingVertical: 1, marginTop: 2 },
+  recipeIng: { fontSize: 19, marginHorizontal: 1 },
+  happy: { fontSize: 38 },
+  face: { fontSize: 60, marginTop: 8 },
+  counterArea: { alignItems: 'center' },
+  plateWrap: { alignItems: 'center', marginBottom: 8 },
+  plateShadow: { position: 'absolute', bottom: -8, width: 210, height: 26, borderRadius: 100, backgroundColor: 'rgba(90,46,18,0.3)' },
+  plate: { width: 230, height: 116, borderRadius: 116, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#d9cfc2' },
+  plateInner: { width: 178, height: 82, borderRadius: 90, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#e8dfd3' },
+  plateIng: { fontSize: 44 },
+  plateHint: { color: '#b9a690', fontSize: 13, textAlign: 'center', fontFamily: F.sb },
+  floater: { position: 'absolute', top: -34 },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 10 },
+  counter: { alignSelf: 'stretch', paddingBottom: 12, borderTopLeftRadius: 8, borderTopRightRadius: 8 },
+  counterTop: { height: 14, backgroundColor: '#e3a86c', borderBottomWidth: 3, borderBottomColor: '#7a4318' },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, paddingTop: 12, paddingHorizontal: 10 },
+  bowlEdge: { borderRadius: 34, backgroundColor: '#cbb08a', paddingBottom: 5, ...shadow },
+  bowl: { width: 66, height: 66, borderRadius: 33, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff' },
+  ingTxt: { fontSize: 36 },
+  loseTxt: { textAlign: 'center', marginBottom: 10, fontSize: 17 },
+  loseBtn: { marginTop: 10 },
+  quit: { textAlign: 'center', marginTop: 14, color: COLORS.brownSoft },
 });
