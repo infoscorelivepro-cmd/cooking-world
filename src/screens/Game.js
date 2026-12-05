@@ -15,7 +15,7 @@ const WRONG_PENALTY = 3;
 const PEEK_COST = 2;
 const CONTINUE_GEMS = 5;
 
-function Customer({ recipe, done, hidden, onPeek, face }) {
+function Customer({ recipe, done, hidden, onPeek, face, compact }) {
   const s = useRef(new Animated.Value(1)).current;
   const bob = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -33,16 +33,16 @@ function Customer({ recipe, done, hidden, onPeek, face }) {
     }
   }, [done]);
   return (
-    <Pressable onPress={hidden && !done ? onPeek : undefined} style={styles.customer}>
-      <Animated.View style={[styles.bubble, done && styles.bubbleDone, { transform: [{ scale: s }] }]}>
+    <Pressable onPress={hidden && !done ? onPeek : undefined} style={[styles.customer, compact && { width: 112 }]}>
+      <Animated.View style={[styles.bubble, compact && styles.bubbleCompact, done && styles.bubbleDone, { transform: [{ scale: s }] }]}>
         {done ? (
           <Text style={styles.happy}>💚</Text>
         ) : (
           <>
-            <DishImg id={recipe.id} size={50} />
+            <DishImg id={recipe.id} size={compact ? 38 : 50} />
             <View style={styles.recipeRow}>
               {recipe.ingredients.map((k, i) => (
-                hidden ? <Text key={i} style={styles.recipeIng}>❓</Text> : <IngImg key={i} k={k} size={22} style={{ marginHorizontal: 1 }} />
+                hidden ? <Text key={i} style={styles.recipeIng}>❓</Text> : <IngImg key={i} k={k} size={compact ? 18 : 22} style={{ marginHorizontal: 1 }} />
               ))}
             </View>
           </>
@@ -51,24 +51,24 @@ function Customer({ recipe, done, hidden, onPeek, face }) {
       </Animated.View>
       <Animated.Image
         source={face}
-        style={[styles.face, done && styles.faceDone, { transform: [{ translateY: bob.interpolate({ inputRange: [0, 1], outputRange: [0, -3] }) }] }]}
+        style={[styles.face, compact && styles.faceCompact, done && styles.faceDone, { transform: [{ translateY: bob.interpolate({ inputRange: [0, 1], outputRange: [0, -3] }) }] }]}
       />
     </Pressable>
   );
 }
 
-function PlateItem({ k, i }) {
-  return <Pop from={0.1} style={{ marginLeft: i ? -8 : 0 }}><IngImg k={k} size={52} /></Pop>;
+function PlateItem({ k, i, compact }) {
+  return <Pop from={0.1} style={{ marginLeft: i ? -8 : 0 }}><IngImg k={k} size={compact ? 40 : 52} /></Pop>;
 }
 
-function IngTile({ k, onPress }) {
+function IngTile({ k, onPress, small }) {
   const s = useRef(new Animated.Value(0)).current;
   const go = (v) => Animated.spring(s, { toValue: v, friction: 4, tension: 400, useNativeDriver: true }).start();
   return (
     <Pressable onPressIn={() => go(1)} onPressOut={() => go(0)} onPress={onPress}>
       <Animated.View style={[styles.bowlEdge, { transform: [{ scale: s.interpolate({ inputRange: [0, 1], outputRange: [1, 0.88] }) }] }]}>
-        <LinearGradient colors={['#ffffff', '#f6e7cf']} style={styles.bowl}>
-          <IngImg k={k} size={48} />
+        <LinearGradient colors={['#ffffff', '#f6e7cf']} style={[styles.bowl, small && styles.bowlSmall]}>
+          <IngImg k={k} size={small ? 40 : 48} />
         </LinearGradient>
       </Animated.View>
     </Pressable>
@@ -234,7 +234,7 @@ export default function Game({ level, gems, onWin, onBack, onRetry, onSpendGems,
       </View>
       <View style={styles.customers}>
         {orders.map((o, i) => (
-          <Customer key={i} recipe={o.recipe} done={o.done} hidden={hidden && !peek} onPeek={doPeek} face={FACE_IMG[(level.id * 5 + i * 7) % FACE_IMG.length]} />
+          <Customer key={i} recipe={o.recipe} done={o.done} hidden={hidden && !peek} onPeek={doPeek} compact={orders.length > 3} face={FACE_IMG[(level.id * 5 + i * 7) % FACE_IMG.length]} />
         ))}
       </View>
       <View style={styles.diningCounter} />
@@ -245,11 +245,11 @@ export default function Game({ level, gems, onWin, onBack, onRetry, onSpendGems,
       <View style={styles.counterArea}>
         <Animated.View style={[styles.plateWrap, { transform: [{ translateX: shake }] }]}>
           <View style={styles.plateShadow} />
-          <LinearGradient colors={['#ffffff', '#e9e2d8']} style={styles.plate}>
-            <LinearGradient colors={['#f4efe8', '#ffffff']} style={styles.plateInner}>
+          <LinearGradient colors={['#ffffff', '#e9e2d8']} style={[styles.plate, orders.length > 3 && styles.plateCompact]}>
+            <LinearGradient colors={['#f4efe8', '#ffffff']} style={[styles.plateInner, orders.length > 3 && styles.plateInnerCompact]}>
               {plate.length === 0
                 ? <Text style={styles.plateHint}>Tap ingredients{'\n'}in order</Text>
-                : plate.map((k, i) => <PlateItem key={`${i}-${k}`} k={k} i={i} />)}
+                : plate.map((k, i) => <PlateItem key={`${i}-${k}`} k={k} i={i} compact={orders.length > 3} />)}
             </LinearGradient>
           </LinearGradient>
           {floater ? (
@@ -263,8 +263,8 @@ export default function Game({ level, gems, onWin, onBack, onRetry, onSpendGems,
         </View>
         <LinearGradient colors={['#c98a52', '#a5652f', '#8a4f22']} style={styles.counter}>
           <View style={styles.counterTop} />
-          <View style={styles.tiles}>
-            {level.counter.map((k) => <IngTile key={k} k={k} onPress={() => add(k)} />)}
+          <View style={[styles.tiles, level.counter.length > 10 && { gap: 8, paddingTop: 10 }]}>
+            {level.counter.map((k) => <IngTile key={k} k={k} small={level.counter.length > 10} onPress={() => add(k)} />)}
           </View>
         </LinearGradient>
       </View>
@@ -305,6 +305,10 @@ const styles = StyleSheet.create({
   customers: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', paddingHorizontal: 6, marginTop: 4 },
   customer: { width: 118, alignItems: 'center', marginBottom: 2 },
   bubble: { backgroundColor: '#fff', borderRadius: 20, paddingHorizontal: 8, paddingVertical: 8, alignItems: 'center', minWidth: 104, minHeight: 88, justifyContent: 'center', borderWidth: 3, borderColor: COLORS.creamEdge, ...shadow },
+  bubbleCompact: { minWidth: 96, minHeight: 68, paddingVertical: 5, paddingHorizontal: 6 },
+  faceCompact: { width: 54, height: 54, marginTop: 9 },
+  plateCompact: { width: 200, height: 86, borderRadius: 86 },
+  plateInnerCompact: { width: 158, height: 62, borderRadius: 70 },
   bubbleDone: { backgroundColor: '#d8ffc9', borderColor: COLORS.green },
   tail: { position: 'absolute', bottom: -12, width: 0, height: 0, borderLeftWidth: 9, borderRightWidth: 9, borderTopWidth: 12, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderTopColor: '#fff' },
   dish: { fontSize: 38 },
@@ -328,6 +332,7 @@ const styles = StyleSheet.create({
   bowlEdge: { borderRadius: 34, backgroundColor: '#cbb08a', paddingBottom: 5, ...shadow },
   bowl: { width: 66, height: 66, borderRadius: 33, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff' },
   ingTxt: { fontSize: 36 },
+  bowlSmall: { width: 54, height: 54, borderRadius: 27 },
   loseTxt: { textAlign: 'center', marginBottom: 10, fontSize: 17 },
   loseBtn: { marginTop: 10 },
   quit: { textAlign: 'center', marginTop: 14, color: COLORS.brownSoft },

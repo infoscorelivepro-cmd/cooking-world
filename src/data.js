@@ -7,44 +7,50 @@ export const ING = {
   lemon: '🍋', butter: '🧈', bacon: '🥓', potato: '🥔', onion: '🧅',
   pepper: '🌶️', honey: '🍯', flour: '🌾', garlic: '🧄', salt: '🧂',
   carrot: '🥕', banana: '🍌', mushroom: '🍄',
+  sausage: '🌭', bun: '🍔', mustard: '🟡', tortilla: '🫓', spaghetti: '🍝',
+  patty: '🥩', mozzarella: '⚪', nori: '🟩', basil: '🌿', soy: '🍶',
+  icecream: '🍨', cream: '🍦', sugar: '🧂', lobster: '🦞', curry: '🟠',
+  syrup: '🍯', bbq: '🟤', cherry: '🍒', parmesan: '🧀', ribs: '🍖',
+  oil: '🫒', peas: '🫛', bellpepper: '🫑', ginger: '🫚', corn: '🌽',
+  beans: '🫘', creamcheese: '🧈', watermelon: '🍉',
 };
 
 // world = primo mondo in cui la ricetta appare
 export const RECIPES = [
   // 1 Street Food
-  { id: 'burger', name: 'Burger', icon: '🍔', world: 1, ingredients: ['bread', 'meat', 'cheese'] },
-  { id: 'hotdog', name: 'Hot Dog', icon: '🌭', world: 1, ingredients: ['bread', 'meat', 'onion'] },
-  { id: 'fries', name: 'Fries', icon: '🍟', world: 1, ingredients: ['potato', 'salt'] },
-  { id: 'taco', name: 'Taco', icon: '🌮', world: 1, ingredients: ['dough', 'meat', 'pepper'] },
+  { id: 'burger', name: 'Burger', icon: '🍔', world: 1, ingredients: ['bun', 'patty', 'cheese', 'lettuce'] },
+  { id: 'hotdog', name: 'Hot Dog', icon: '🌭', world: 1, ingredients: ['bread', 'sausage', 'mustard', 'onion'] },
+  { id: 'fries', name: 'Fries', icon: '🍟', world: 1, ingredients: ['potato', 'oil', 'salt'] },
+  { id: 'taco', name: 'Taco', icon: '🌮', world: 1, ingredients: ['tortilla', 'meat', 'tomato', 'cheese'] },
   // 2 Italian Bistro
-  { id: 'pizza', name: 'Pizza', icon: '🍕', world: 2, ingredients: ['dough', 'tomato', 'cheese'] },
-  { id: 'pasta', name: 'Pasta', icon: '🍝', world: 2, ingredients: ['flour', 'egg', 'tomato'] },
-  { id: 'salad', name: 'Salad', icon: '🥗', world: 2, ingredients: ['lettuce', 'tomato', 'cucumber'] },
+  { id: 'pizza', name: 'Pizza', icon: '🍕', world: 2, ingredients: ['dough', 'tomato', 'mozzarella', 'basil'] },
+  { id: 'pasta', name: 'Pasta', icon: '🍝', world: 2, ingredients: ['spaghetti', 'tomato', 'basil', 'parmesan'] },
+  { id: 'salad', name: 'Salad', icon: '🥗', world: 2, ingredients: ['lettuce', 'tomato', 'cucumber', 'oil'] },
   // 3 Sushi Bar
-  { id: 'sushi', name: 'Sushi', icon: '🍣', world: 3, ingredients: ['rice', 'fish', 'avocado'] },
-  { id: 'ramen', name: 'Ramen', icon: '🍜', world: 3, ingredients: ['flour', 'egg', 'meat', 'onion'] },
-  { id: 'onigiri', name: 'Onigiri', icon: '🍙', world: 3, ingredients: ['rice', 'fish', 'salt'] },
+  { id: 'sushi', name: 'Sushi', icon: '🍣', world: 3, ingredients: ['rice', 'nori', 'fish', 'avocado'] },
+  { id: 'ramen', name: 'Ramen', icon: '🍜', world: 3, ingredients: ['spaghetti', 'egg', 'meat', 'soy'] },
+  { id: 'onigiri', name: 'Onigiri', icon: '🍙', world: 3, ingredients: ['rice', 'nori', 'fish', 'salt'] },
   // 4 Fine Dining
-  { id: 'paella', name: 'Paella', icon: '🥘', world: 4, ingredients: ['rice', 'shrimp', 'pepper', 'lemon'] },
-  { id: 'fondue', name: 'Fondue', icon: '🫕', world: 4, ingredients: ['cheese', 'garlic', 'bread'] },
+  { id: 'paella', name: 'Paella', icon: '🥘', world: 4, ingredients: ['rice', 'shrimp', 'peas', 'lemon'] },
+  { id: 'fondue', name: 'Fondue', icon: '🫕', world: 4, ingredients: ['cheese', 'bread', 'garlic'] },
   // 5 Dessert House
-  { id: 'cake', name: 'Cake', icon: '🍰', world: 5, ingredients: ['flour', 'egg', 'strawberry'] },
-  { id: 'icecream', name: 'Sundae', icon: '🍨', world: 5, ingredients: ['milk', 'chocolate', 'banana'] },
+  { id: 'cake', name: 'Cake', icon: '🍰', world: 5, ingredients: ['flour', 'egg', 'sugar', 'strawberry'] },
+  { id: 'icecream', name: 'Sundae', icon: '🍨', world: 5, ingredients: ['icecream', 'chocolate', 'cream', 'cherry'] },
   // 6 Seafood Grill
-  { id: 'friedshrimp', name: 'Fried Shrimp', icon: '🍤', world: 6, ingredients: ['shrimp', 'flour', 'egg'] },
-  { id: 'lobsterroll', name: 'Lobster Roll', icon: '🦞', world: 6, ingredients: ['bread', 'shrimp', 'butter', 'lemon'] },
+  { id: 'friedshrimp', name: 'Fried Shrimp', icon: '🍤', world: 6, ingredients: ['shrimp', 'flour', 'egg', 'oil'] },
+  { id: 'lobsterroll', name: 'Lobster Roll', icon: '🦞', world: 6, ingredients: ['bread', 'lobster', 'butter', 'lemon'] },
   // 7 Bakery
-  { id: 'croissant', name: 'Croissant', icon: '🥐', world: 7, ingredients: ['flour', 'butter', 'egg'] },
-  { id: 'bagel', name: 'Bagel', icon: '🥯', world: 7, ingredients: ['flour', 'salt', 'cheese'] },
+  { id: 'croissant', name: 'Croissant', icon: '🥐', world: 7, ingredients: ['flour', 'butter', 'egg', 'sugar'] },
+  { id: 'bagel', name: 'Bagel', icon: '🥯', world: 7, ingredients: ['flour', 'creamcheese', 'salt'] },
   // 8 World Tour
-  { id: 'burrito', name: 'Burrito', icon: '🌯', world: 8, ingredients: ['dough', 'rice', 'meat', 'pepper'] },
-  { id: 'curry', name: 'Curry', icon: '🍛', world: 8, ingredients: ['rice', 'meat', 'onion', 'carrot'] },
+  { id: 'burrito', name: 'Burrito', icon: '🌯', world: 8, ingredients: ['tortilla', 'rice', 'beans', 'meat'] },
+  { id: 'curry', name: 'Curry', icon: '🍛', world: 8, ingredients: ['rice', 'meat', 'curry', 'onion'] },
   // 9 Breakfast Cafe
-  { id: 'pancakes', name: 'Pancakes', icon: '🥞', world: 9, ingredients: ['flour', 'milk', 'egg', 'honey'] },
+  { id: 'pancakes', name: 'Pancakes', icon: '🥞', world: 9, ingredients: ['flour', 'milk', 'egg', 'syrup'] },
   { id: 'eggs', name: 'Eggs & Bacon', icon: '🍳', world: 9, ingredients: ['egg', 'bacon', 'butter'] },
   // 10 BBQ House
-  { id: 'ribs', name: 'Ribs', icon: '🍖', world: 10, ingredients: ['meat', 'honey', 'garlic'] },
-  { id: 'skewer', name: 'Skewer', icon: '🍢', world: 10, ingredients: ['meat', 'mushroom', 'pepper', 'onion'] },
+  { id: 'ribs', name: 'Ribs', icon: '🍖', world: 10, ingredients: ['ribs', 'bbq', 'honey', 'garlic'] },
+  { id: 'skewer', name: 'Skewer', icon: '🍢', world: 10, ingredients: ['meat', 'mushroom', 'bellpepper', 'onion'] },
 ];
 
 export const WORLDS = [
@@ -97,7 +103,7 @@ const buildLevel = (id) => {
 
   // Ingredienti sul bancone: quelli necessari + distrattori
   const needed = [...new Set(orders.flatMap((o) => o.ingredients))];
-  const tiles = Math.min(12, Math.max(8, needed.length + 2 + Math.floor(world / 2)));
+  const tiles = Math.max(needed.length, Math.min(15, Math.max(8, needed.length + 2 + Math.floor(world / 2))));
   const others = shuffle(Object.keys(ING).filter((k) => !needed.includes(k)), rand);
   const counter = shuffle([...needed, ...others.slice(0, tiles - needed.length)], rand);
 
