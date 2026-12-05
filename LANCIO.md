@@ -35,7 +35,7 @@ npm run submit:android  # invia al Play Store (traccia "internal", bozza)
 npm run submit:ios      # invia a App Store Connect / TestFlight
 ```
 
-Nota: AdMob e RevenueCat sono moduli nativi, quindi **non funzionano in Expo Go**. Per provarli serve una build (`build:preview` o il profilo `development` con `npx expo start --dev-client`). In Expo Go il gioco funziona lo stesso, senza annunci né acquisti.
+Nota: AdMob e RevenueCat sono moduli nativi, quindi **non funzionano in Expo Go**. Per provarli serve una build (`build:preview` per Android o TestFlight per iOS). In Expo Go il gioco funziona lo stesso, senza annunci né acquisti.
 
 ## 4. Prima della pubblicazione
 
