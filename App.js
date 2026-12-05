@@ -2,20 +2,20 @@ import React, { useState, useEffect } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, SafeAreaView, ScrollView, Alert, Modal } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import AdService from './lib/AdService';
+import AdService, { AdBanner, NativeAdCard } from './lib/AdService';
 import IAPService, { PRODUCTS } from './lib/IAPService';
 
 const COLORS = { bg: '#1a0f0a', surface: '#2a1810', gold: '#f5c518', orange: '#f97316', green: '#22c55e' };
 
 const RECIPES = [
-  { id: 1, name: 'Burger', ingredients: ['\ud83c\udf5e','\ud83e\udd69','\ud83e\uddc0'], icon: '\ud83c\udf54' },
-  { id: 2, name: 'Pizza', ingredients: ['\ud83e\uded3','\ud83c\udf45','\ud83e\uddc0'], icon: '\ud83c\udf55' },
-  { id: 3, name: 'Salad', ingredients: ['\ud83e\udd6c','\ud83c\udf45','\ud83e\udd52'], icon: '\ud83e\udd57' },
-  { id: 4, name: 'Sushi', ingredients: ['\ud83c\udf5a','\ud83d\udc1f','\ud83e\udd51'], icon: '\ud83c\udf63' },
-  { id: 5, name: 'Pasta', ingredients: ['\ud83c\udf5d','\ud83c\udf45','\ud83e\uddc0'], icon: '\ud83c\udf5d' },
+  { id: 1, name: 'Burger', ingredients: ['🍞','🥩','🧀'], icon: '🍔' },
+  { id: 2, name: 'Pizza', ingredients: ['🫓','🍅','🧀'], icon: '🍕' },
+  { id: 3, name: 'Salad', ingredients: ['🥬','🍅','🥒'], icon: '🥗' },
+  { id: 4, name: 'Sushi', ingredients: ['🍚','🐟','🥑'], icon: '🍣' },
+  { id: 5, name: 'Pasta', ingredients: ['🍝','🍅','🧀'], icon: '🍝' },
 ];
 
-const ALL_ING = ['\ud83c\udf5e','\ud83e\udd69','\ud83e\uddc0','\ud83e\uded3','\ud83c\udf45','\ud83e\udd6c','\ud83e\udd52','\ud83c\udf5a','\ud83d\udc1f','\ud83e\udd51','\ud83c\udf5d','\ud83c\udf2e','\ud83c\udf5c','\ud83e\udd5a','\ud83e\udd5b','\ud83c\udf53'];
+const ALL_ING = ['🍞','🥩','🧀','🫓','🍅','🥬','🥒','🍚','🐟','🥑','🍝','🌮','🍜','🥚','🥛','🍓'];
 
 const LEVELS = Array.from({ length: 100 }, (_, i) => ({
   id: i + 1,
@@ -25,16 +25,16 @@ const LEVELS = Array.from({ length: 100 }, (_, i) => ({
 }));
 
 const WORLDS = [
-  { id: 1, name: 'Street Food', icon: '\ud83c\udf2e', from: 1, to: 10 },
-  { id: 2, name: 'Italian Bistro', icon: '\ud83c\udf5d', from: 11, to: 20 },
-  { id: 3, name: 'Sushi Bar', icon: '\ud83c\udf63', from: 21, to: 30 },
-  { id: 4, name: 'Fine Dining', icon: '\ud83e\udd69', from: 31, to: 40 },
-  { id: 5, name: 'Dessert House', icon: '\ud83c\udf70', from: 41, to: 50 },
-  { id: 6, name: 'Seafood Grill', icon: '\ud83e\udd9e', from: 51, to: 60 },
-  { id: 7, name: 'Bakery', icon: '\ud83e\udd50', from: 61, to: 70 },
-  { id: 8, name: 'World Tour', icon: '\ud83c\udf0d', from: 71, to: 80 },
-  { id: 9, name: 'Breakfast Cafe', icon: '\ud83c\udf73', from: 81, to: 90 },
-  { id: 10, name: 'BBQ House', icon: '\ud83c\udf56', from: 91, to: 100 },
+  { id: 1, name: 'Street Food', icon: '🌮', from: 1, to: 10 },
+  { id: 2, name: 'Italian Bistro', icon: '🍝', from: 11, to: 20 },
+  { id: 3, name: 'Sushi Bar', icon: '🍣', from: 21, to: 30 },
+  { id: 4, name: 'Fine Dining', icon: '🥩', from: 31, to: 40 },
+  { id: 5, name: 'Dessert House', icon: '🍰', from: 41, to: 50 },
+  { id: 6, name: 'Seafood Grill', icon: '🦞', from: 51, to: 60 },
+  { id: 7, name: 'Bakery', icon: '🥐', from: 61, to: 70 },
+  { id: 8, name: 'World Tour', icon: '🌍', from: 71, to: 80 },
+  { id: 9, name: 'Breakfast Cafe', icon: '🍳', from: 81, to: 90 },
+  { id: 10, name: 'BBQ House', icon: '🍖', from: 91, to: 100 },
 ];
 
 export default function App() {
@@ -51,6 +51,11 @@ export default function App() {
 
   useEffect(() => {
     AdService.init();
+    const unsub = IAPService.onNoAdsChange((v) => setNoAds(v));
+    IAPService.init().then(() => {
+      // RevenueCat è la fonte di verità per Remove Ads (gestisce anche le scadenze)
+      if (IAPService.available) setNoAds(IAPService.noAds);
+    });
     (async () => {
       try {
         const s = await AsyncStorage.getItem('cooking_world');
@@ -64,7 +69,30 @@ export default function App() {
       } catch (e) {}
       setLoaded(true);
     })();
+    return unsub;
   }, []);
+
+  useEffect(() => { AdService.setNoAds(noAds); }, [noAds]);
+
+  // Acquisto reale: la ricompensa arriva solo se lo store conferma il pagamento.
+  const buy = async (productId) => {
+    const res = await IAPService.purchase(productId);
+    if (res.success) {
+      if (res.reward?.gems) setGems(g => g + res.reward.gems);
+      if (res.reward?.coins) setCoins(c => c + res.reward.coins);
+      if (res.noAds) { setNoAds(true); setSub(false); }
+    } else if (!res.cancelled) {
+      Alert.alert('Acquisto non riuscito', res.error === 'unavailable' ? 'Gli acquisti non sono disponibili su questo dispositivo.' : 'Riprova più tardi.');
+    }
+  };
+
+  const restore = async () => {
+    const { noAds: restored } = await IAPService.restore();
+    if (restored) { setNoAds(true); setSub(false); }
+    Alert.alert('Ripristino acquisti', restored ? 'Remove Ads ripristinato.' : 'Nessun acquisto da ripristinare.');
+  };
+
+  const price = (id, fallback) => IAPService.getPrice(id) || fallback;
 
   useEffect(() => {
     if (!loaded) return;
@@ -73,7 +101,6 @@ export default function App() {
 
   const play = (l) => {
     if (l > unlocked) return Alert.alert('Locked');
-    if (!noAds && l > 1 && l % 3 === 0) AdService.showInterstitial();
     setLevel(l);
     setScreen('game');
   };
@@ -88,10 +115,11 @@ export default function App() {
       <Modal visible={shop} transparent animationType="slide">
         <View style={styles.modalBg}><View style={styles.modal}>
           <Text style={styles.mTitle}>Shop</Text>
-          <Text style={styles.balance}>\ud83e\ude99 {coins}  \ud83d\udc8e {gems}</Text>
-          <ShopRow t="50 Gems" p="\u20ac0.99" on={() => { IAPService.purchase(PRODUCTS.gems50); setGems(g => g+50); }} />
-          <ShopRow t="150 Gems" p="\u20ac2.99" on={() => { IAPService.purchase(PRODUCTS.gems150); setGems(g => g+150); }} />
-          <ShopRow t="500 Coins" p="\u20ac0.99" on={() => { IAPService.purchase(PRODUCTS.coins500); setCoins(c => c+500); }} />
+          <Text style={styles.balance}>🪙 {coins}  💎 {gems}</Text>
+          <ShopRow t="50 Gems" p={price(PRODUCTS.gems50, '€0.99')} on={() => buy(PRODUCTS.gems50)} />
+          <ShopRow t="150 Gems" p={price(PRODUCTS.gems150, '€2.99')} on={() => buy(PRODUCTS.gems150)} />
+          <ShopRow t="400 Gems" p={price(PRODUCTS.gems400, '€6.99')} on={() => buy(PRODUCTS.gems400)} />
+          <ShopRow t="500 Coins" p={price(PRODUCTS.coins500, '€0.99')} on={() => buy(PRODUCTS.coins500)} />
           <TouchableOpacity onPress={() => setShop(false)}><Text style={styles.close}>Close</Text></TouchableOpacity>
         </View></View>
       </Modal>
@@ -99,23 +127,24 @@ export default function App() {
       <Modal visible={sub} transparent animationType="slide">
         <View style={styles.modalBg}><View style={styles.modal}>
           <Text style={styles.mTitle}>Remove Ads</Text>
-          <TouchableOpacity style={styles.subBtn} onPress={() => { IAPService.purchase(PRODUCTS.weekly); setNoAds(true); setSub(false); }}>
-            <Text style={styles.subPrice}>\u20ac2.99 / week</Text>
+          <TouchableOpacity style={styles.subBtn} onPress={() => buy(PRODUCTS.weekly)}>
+            <Text style={styles.subPrice}>{price(PRODUCTS.weekly, '€2.99')} / week</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.subBtn, styles.subBest]} onPress={() => { IAPService.purchase(PRODUCTS.monthly); setNoAds(true); setSub(false); }}>
+          <TouchableOpacity style={[styles.subBtn, styles.subBest]} onPress={() => buy(PRODUCTS.monthly)}>
             <Text style={styles.best}>BEST</Text>
-            <Text style={styles.subPrice}>\u20ac12.99 / month</Text>
+            <Text style={styles.subPrice}>{price(PRODUCTS.monthly, '€12.99')} / month</Text>
           </TouchableOpacity>
+          <TouchableOpacity onPress={restore}><Text style={styles.close}>Restore purchases</Text></TouchableOpacity>
           <TouchableOpacity onPress={() => setSub(false)}><Text style={styles.close}>Later</Text></TouchableOpacity>
         </View></View>
       </Modal>
 
       <Modal visible={win} transparent animationType="fade">
         <View style={styles.modalBg}><View style={styles.winBox}>
-          <Text style={{ fontSize: 48 }}>\ud83d\udc68\u200d\ud83c\udf73</Text>
+          <Text style={{ fontSize: 48 }}>👨‍🍳</Text>
           <Text style={styles.mTitle}>Delicious!</Text>
           <Text style={styles.reward}>+{LEVELS[level-1]?.coins || 20} Coins</Text>
-          <TouchableOpacity style={styles.playBtn} onPress={() => { setWin(false); setScreen('levels'); }}>
+          <TouchableOpacity style={styles.playBtn} onPress={() => { setWin(false); setScreen('levels'); AdService.onLevelCompleted(); }}>
             <Text style={styles.playTxt}>Continue</Text>
           </TouchableOpacity>
         </View></View>
@@ -128,20 +157,23 @@ function Home({ coins, gems, noAds, onPlay, onLevels, onShop, onSub }) {
   return (
     <View style={styles.home}>
       <View style={styles.top}>
-        <View style={styles.pill}><Text style={styles.pillTxt}>\ud83e\ude99 {coins}</Text></View>
-        <View style={styles.pill}><Text style={styles.pillTxt}>\ud83d\udc8e {gems}</Text></View>
-        <TouchableOpacity onPress={onShop}><Text style={{ fontSize: 22 }}>\ud83d\uded2</Text></TouchableOpacity>
+        <View style={styles.pill}><Text style={styles.pillTxt}>🪙 {coins}</Text></View>
+        <View style={styles.pill}><Text style={styles.pillTxt}>💎 {gems}</Text></View>
+        <TouchableOpacity onPress={onShop}><Text style={{ fontSize: 22 }}>🛒</Text></TouchableOpacity>
       </View>
       <Text style={styles.title}>COOKING</Text>
       <Text style={styles.titleGold}>WORLD</Text>
-      <Text style={{ fontSize: 80, marginVertical: 16 }}>\ud83d\udc68\u200d\ud83c\udf73</Text>
-      <TouchableOpacity style={styles.playBtn} onPress={onPlay}><Text style={styles.playTxt}>\u25b6 PLAY</Text></TouchableOpacity>
+      <Text style={{ fontSize: 80, marginVertical: 16 }}>👨‍🍳</Text>
+      <TouchableOpacity style={styles.playBtn} onPress={onPlay}><Text style={styles.playTxt}>▶ PLAY</Text></TouchableOpacity>
       <View style={styles.row}>
-        <TouchableOpacity style={styles.menu} onPress={onLevels}><Text>\ud83d\udcd6</Text><Text style={styles.menuL}>Levels</Text></TouchableOpacity>
-        <TouchableOpacity style={styles.menu} onPress={onShop}><Text>\ud83d\uded2</Text><Text style={styles.menuL}>Shop</Text></TouchableOpacity>
-        {!noAds && <TouchableOpacity style={styles.menu} onPress={onSub}><Text>\u2b50</Text><Text style={styles.menuL}>Premium</Text></TouchableOpacity>}
+        <TouchableOpacity style={styles.menu} onPress={onLevels}><Text>📖</Text><Text style={styles.menuL}>Levels</Text></TouchableOpacity>
+        <TouchableOpacity style={styles.menu} onPress={onShop}><Text>🛒</Text><Text style={styles.menuL}>Shop</Text></TouchableOpacity>
+        {!noAds && <TouchableOpacity style={styles.menu} onPress={onSub}><Text>⭐</Text><Text style={styles.menuL}>Premium</Text></TouchableOpacity>}
       </View>
-      {!noAds && <View style={styles.native}><Text style={styles.adB}>Ad</Text><Text style={{ color: '#fff' }}>Cooking World Pro</Text></View>}
+      <View style={styles.adArea}>
+        <NativeAdCard />
+        <AdBanner style={{ marginTop: 8 }} />
+      </View>
     </View>
   );
 }
@@ -150,7 +182,7 @@ function Levels({ unlocked, onSelect, onBack }) {
   return (
     <View style={{ flex: 1 }}>
       <View style={styles.top}>
-        <TouchableOpacity onPress={onBack}><Text style={styles.back}>\u2190</Text></TouchableOpacity>
+        <TouchableOpacity onPress={onBack}><Text style={styles.back}>←</Text></TouchableOpacity>
         <Text style={styles.mTitle}>Restaurants</Text>
         <View style={{ width: 30 }} />
       </View>
@@ -161,7 +193,7 @@ function Levels({ unlocked, onSelect, onBack }) {
             <View style={styles.gridL}>
               {LEVELS.filter(l => l.id >= w.from && l.id <= w.to).map(l => (
                 <TouchableOpacity key={l.id} style={[styles.lvl, l.id > unlocked && styles.locked]} onPress={() => onSelect(l.id)}>
-                  <Text style={styles.lvlN}>{l.id > unlocked ? '\ud83d\udd12' : l.id}</Text>
+                  <Text style={styles.lvlN}>{l.id > unlocked ? '🔒' : l.id}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -198,9 +230,9 @@ function Game({ data, noAds, onWin, onBack, onReward }) {
   return (
     <View style={{ flex: 1 }}>
       <View style={styles.top}>
-        <TouchableOpacity onPress={onBack}><Text style={styles.back}>\u2190</Text></TouchableOpacity>
+        <TouchableOpacity onPress={onBack}><Text style={styles.back}>←</Text></TouchableOpacity>
         <Text style={styles.mTitle}>Level {data.id}</Text>
-        <Text style={{ color: COLORS.gold }}>\u23f1 {time}s</Text>
+        <Text style={{ color: COLORS.gold }}>⏱ {time}s</Text>
       </View>
       <View style={styles.orders}>
         {orders.map(o => <View key={o.id} style={[styles.order, o.done && { opacity: 0.3 }]}><Text style={{ fontSize: 28 }}>{o.icon}</Text></View>)}
@@ -212,7 +244,12 @@ function Game({ data, noAds, onWin, onBack, onReward }) {
       <ScrollView horizontal style={styles.ings}>
         {ALL_ING.map((ing, i) => <TouchableOpacity key={i} style={styles.ing} onPress={() => plate.length < 3 && setPlate(p => [...p, ing])}><Text style={{ fontSize: 24 }}>{ing}</Text></TouchableOpacity>)}
       </ScrollView>
-      {!noAds && <TouchableOpacity style={styles.rew} onPress={() => AdService.showRewarded(() => { setTime(t => t+10); onReward(); })}><Text style={{ color: '#fff' }}>\u25b6 +10s</Text></TouchableOpacity>}
+      <TouchableOpacity style={styles.rew} onPress={async () => {
+        const ok = await AdService.showRewarded(() => { setTime(t => t+10); onReward(); });
+        if (!ok) Alert.alert('Video non disponibile', 'Riprova tra qualche secondo.');
+      }}><Text style={{ color: '#fff' }}>▶ +10s</Text></TouchableOpacity>
+      <View style={{ flex: 1 }} />
+      <AdBanner />
     </View>
   );
 }
@@ -234,8 +271,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 12, marginTop: 20 },
   menu: { backgroundColor: COLORS.surface, padding: 14, borderRadius: 12, alignItems: 'center', minWidth: 70 },
   menuL: { color: '#aaa', fontSize: 11, marginTop: 4 },
-  native: { position: 'absolute', bottom: 16, left: 16, right: 16, backgroundColor: COLORS.surface, padding: 12, borderRadius: 10 },
-  adB: { fontSize: 9, color: '#555' },
+  adArea: { position: 'absolute', bottom: 8, left: 16, right: 16 },
   gridL: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', padding: 8 },
   lvl: { width: 50, height: 50, margin: 4, backgroundColor: COLORS.surface, borderRadius: 10, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: COLORS.orange },
   locked: { opacity: 0.3 },
