@@ -42,6 +42,12 @@
       ],
       "expo-font"
     ],
-    "icon": "./assets/icon.png"
+    "icon": "./assets/icon.png",
+    "owner": "maxnapol17",
+    "extra": {
+      "eas": {
+        "projectId": "55686004-7a0e-4f3e-ac53-20c70fb0a3c2"
+      }
+    }
   }
 }
