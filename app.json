@@ -11,10 +11,27 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.cookingworld.game"
+      "bundleIdentifier": "com.cookingworld.game",
+      "buildNumber": "1",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
-      "package": "com.cookingworld.game"
-    }
+      "package": "com.cookingworld.game",
+      "versionCode": 1
+    },
+    "plugins": [
+      "expo-status-bar",
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511",
+          "userTrackingUsageDescription": "Usiamo questo identificativo per mostrarti annunci più pertinenti. Il gioco resta gratuito grazie alla pubblicità."
+        }
+      ],
+      "expo-audio"
+    ]
   }
 }
