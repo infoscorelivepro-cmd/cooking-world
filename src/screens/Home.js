@@ -1,11 +1,13 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { BG, COLORS, F } from '../theme';
+import { COLORS, F } from '../theme';
 import { WORLDS } from '../data';
 import { Btn, Panel, Pill, RoundBtn, ScreenBg, T } from '../components/ui';
 import OutlineText from '../components/Logo';
 import { AdBanner, NativeAdCard } from '../../lib/AdService';
+import { BG_HOME, CHEF_IMG, DishImg } from '../art';
+import { RECIPES } from '../data';
 
 function SideBtn({ icon, label, onPress, badge, color }) {
   return (
@@ -40,7 +42,7 @@ export default function Home({ coins, gems, noAds, unlocked, stars, dailyReady, 
 
   return (
     <View style={{ flex: 1 }}>
-      <ScreenBg colors={BG.home} />
+      <ScreenBg image={BG_HOME} />
       <View style={styles.top}>
         <Pill icon="🪙" value={coins} onPress={onShop} />
         <Pill icon="💎" value={gems} onPress={onShop} />
@@ -68,7 +70,7 @@ export default function Home({ coins, gems, noAds, unlocked, stars, dailyReady, 
             ))}
           </Animated.View>
           <LinearGradient colors={['#fffbe8', '#ffe39a']} style={styles.chefCircle} />
-          <Animated.Text style={[styles.chef, { transform: [{ translateY: bob.interpolate({ inputRange: [0, 1], outputRange: [0, -10] }) }] }]}>👨‍🍳</Animated.Text>
+          <Animated.Image source={CHEF_IMG} resizeMode="contain" style={[styles.chef, { transform: [{ translateY: bob.interpolate({ inputRange: [0, 1], outputRange: [0, -10] }) }] }]} />
           <View style={styles.chefShadow} />
         </View>
 
@@ -82,7 +84,7 @@ export default function Home({ coins, gems, noAds, unlocked, stars, dailyReady, 
       <View style={{ flex: 0.6 }} />
       <Panel style={styles.worldPanel}>
         <View style={styles.worldRow}>
-          <View style={[styles.worldIcon, { backgroundColor: world.color }]}><Text style={{ fontSize: 30 }}>{world.icon}</Text></View>
+          <View style={[styles.worldIcon, { backgroundColor: world.color }]}><DishImg id={RECIPES.find((r) => r.world === world.id).id} size={42} /></View>
           <View style={{ flex: 1 }}>
             <T b style={styles.worldName}>{world.name}</T>
             <View style={styles.bar}>
@@ -125,7 +127,7 @@ const styles = StyleSheet.create({
   rays: { position: 'absolute', width: 260, height: 260, alignItems: 'center', justifyContent: 'center', opacity: 0.35 },
   ray: { position: 'absolute', width: 26, height: 260, backgroundColor: '#fff8d6', borderRadius: 13 },
   chefCircle: { position: 'absolute', width: 160, height: 160, borderRadius: 80, borderWidth: 5, borderColor: '#fff' },
-  chef: { fontSize: 104, marginTop: -8 },
+  chef: { width: 178, height: 178, marginTop: -6 },
   chefShadow: { position: 'absolute', bottom: 22, width: 90, height: 12, borderRadius: 6, backgroundColor: 'rgba(90,46,18,0.18)' },
   worldPanel: { marginHorizontal: 18, marginTop: 6 },
   worldRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },

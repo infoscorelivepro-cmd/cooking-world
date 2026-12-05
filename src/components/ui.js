@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, ImageBackground, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BG, CANDY, COLORS, F, outline, shadow } from '../theme';
 import SoundService from '../../lib/SoundService';
@@ -10,7 +10,19 @@ export function T({ style, children, b, ...rest }) {
 
 // Sfondo a gradiente con motivo di cibo appena visibile
 const PATTERN = ['🍕', '🍔', '🍣', '🧁', '🥐', '🍩', '🌮', '🍜'];
-export function ScreenBg({ colors = BG.home, pattern = true, children }) {
+export function ScreenBg({ colors = BG.home, pattern = true, image, tint, children }) {
+  if (image) {
+    // Sfondo illustrato, con una leggera velatura per leggere bene l'interfaccia
+    return (
+      <ImageBackground source={image} style={StyleSheet.absoluteFill} resizeMode="cover">
+        <LinearGradient
+          colors={tint || ['rgba(255,240,215,0.10)', 'rgba(255,240,215,0)', 'rgba(60,30,10,0.18)']}
+          style={StyleSheet.absoluteFill}
+        />
+        {children}
+      </ImageBackground>
+    );
+  }
   return (
     <LinearGradient colors={colors} style={StyleSheet.absoluteFill} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }}>
       {pattern ? (

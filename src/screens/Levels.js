@@ -2,8 +2,9 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Dimensions, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BG, CANDY, F, outline, shadow } from '../theme';
-import { LEVELS, WORLDS } from '../data';
+import { LEVELS, RECIPES, WORLDS } from '../data';
 import { RoundBtn, ScreenBg } from '../components/ui';
+import { DishImg } from '../art';
 import OutlineText from '../components/Logo';
 import SoundService from '../../lib/SoundService';
 
@@ -68,7 +69,7 @@ export default function Levels({ unlocked, stars, onSelect, onBack }) {
             <View key={w.id} style={styles.world}>
               <LinearGradient colors={BG[w.id]} style={[styles.worldBand, locked && { opacity: 0.55 }]}>
                 <View style={styles.banner}>
-                  <Text style={{ fontSize: 34 }}>{locked ? '🔒' : w.icon}</Text>
+                  {locked ? <Text style={{ fontSize: 34 }}>🔒</Text> : <DishImg id={RECIPES.find((r) => r.world === w.id).id} size={46} />}
                   <View>
                     <OutlineText text={w.name} size={22} width={2} depth={3} />
                     <Text style={styles.range}>Levels {w.from}–{w.to}</Text>

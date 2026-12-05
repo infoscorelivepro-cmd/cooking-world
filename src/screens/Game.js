@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { BG, CANDY, COLORS, F, outline, shadow } from '../theme';
-import { ING, MAX_PLATE, WORLDS, starsFor } from '../data';
+import { CANDY, COLORS, F, outline, shadow } from '../theme';
+import { MAX_PLATE, WORLDS, starsFor } from '../data';
 import { Btn, RoundBtn, ScreenBg, Sheet, T } from '../components/ui';
 import OutlineText from '../components/Logo';
+import { BG_GAME, DishImg, FACE_IMG, IngImg } from '../art';
 import Pop from '../components/Pop';
 import AdService, { AdBanner } from '../../lib/AdService';
 import SoundService from '../../lib/SoundService';
@@ -13,7 +14,6 @@ import { REWARDED_BONUS_SECONDS } from '../../lib/config';
 const WRONG_PENALTY = 3;
 const PEEK_COST = 2;
 const CONTINUE_GEMS = 5;
-const FACES = ['🧑', '👩', '🧔', '👵', '👨‍🦰', '👧', '🧑‍🦱', '👴', '👩‍🦳', '🧒'];
 
 function Customer({ recipe, done, hidden, onPeek, face }) {
   const s = useRef(new Animated.Value(1)).current;
@@ -39,25 +39,26 @@ function Customer({ recipe, done, hidden, onPeek, face }) {
           <Text style={styles.happy}>💚</Text>
         ) : (
           <>
-            <Text style={styles.dish}>{recipe.icon}</Text>
+            <DishImg id={recipe.id} size={50} />
             <View style={styles.recipeRow}>
               {recipe.ingredients.map((k, i) => (
-                <Text key={i} style={styles.recipeIng}>{hidden ? '❓' : ING[k]}</Text>
+                hidden ? <Text key={i} style={styles.recipeIng}>❓</Text> : <IngImg key={i} k={k} size={22} style={{ marginHorizontal: 1 }} />
               ))}
             </View>
           </>
         )}
         <View style={[styles.tail, done && { borderTopColor: '#d8ffc9' }]} />
       </Animated.View>
-      <Animated.Text style={[styles.face, { transform: [{ translateY: bob.interpolate({ inputRange: [0, 1], outputRange: [0, -3] }) }] }]}>
-        {done ? '😋' : face}
-      </Animated.Text>
+      <Animated.Image
+        source={face}
+        style={[styles.face, done && styles.faceDone, { transform: [{ translateY: bob.interpolate({ inputRange: [0, 1], outputRange: [0, -3] }) }] }]}
+      />
     </Pressable>
   );
 }
 
 function PlateItem({ k, i }) {
-  return <Pop from={0.1} style={{ marginLeft: i ? -8 : 0 }}><Text style={styles.plateIng}>{ING[k]}</Text></Pop>;
+  return <Pop from={0.1} style={{ marginLeft: i ? -8 : 0 }}><IngImg k={k} size={52} /></Pop>;
 }
 
 function IngTile({ k, onPress }) {
@@ -67,7 +68,7 @@ function IngTile({ k, onPress }) {
     <Pressable onPressIn={() => go(1)} onPressOut={() => go(0)} onPress={onPress}>
       <Animated.View style={[styles.bowlEdge, { transform: [{ scale: s.interpolate({ inputRange: [0, 1], outputRange: [1, 0.88] }) }] }]}>
         <LinearGradient colors={['#ffffff', '#f6e7cf']} style={styles.bowl}>
-          <Text style={styles.ingTxt}>{ING[k]}</Text>
+          <IngImg k={k} size={48} />
         </LinearGradient>
       </Animated.View>
     </Pressable>
@@ -198,7 +199,7 @@ export default function Game({ level, gems, onWin, onBack, onRetry, onSpendGems,
 
   return (
     <View style={{ flex: 1 }}>
-      <ScreenBg colors={BG[level.world]} />
+      <ScreenBg image={BG_GAME} tint={[world.color + '55', 'rgba(255,240,215,0)', 'rgba(60,30,10,0.15)']} />
       {/* Tenda del ristorante */}
       <View style={styles.awning}>
         {Array.from({ length: 12 }, (_, i) => (
@@ -211,7 +212,7 @@ export default function Game({ level, gems, onWin, onBack, onRetry, onSpendGems,
         <RoundBtn icon="⬅️" onPress={onBack} size={42} />
         <View style={{ alignItems: 'center' }}>
           <OutlineText text={`Level ${level.id}`} size={26} width={2.5} depth={3} />
-          <View style={styles.worldTag}><Text style={styles.worldTxt}>{world.icon} {world.name}</Text></View>
+          <View style={styles.worldTag}><Text style={styles.worldTxt}>{world.name}</Text></View>
         </View>
         <Animated.View style={{ transform: [{ scale: pulse }] }}>
           <View style={[styles.timerEdge, { backgroundColor: timerColors[2] }]}>
@@ -233,7 +234,7 @@ export default function Game({ level, gems, onWin, onBack, onRetry, onSpendGems,
       </View>
       <View style={styles.customers}>
         {orders.map((o, i) => (
-          <Customer key={i} recipe={o.recipe} done={o.done} hidden={hidden && !peek} onPeek={doPeek} face={FACES[(level.id + i * 3) % FACES.length]} />
+          <Customer key={i} recipe={o.recipe} done={o.done} hidden={hidden && !peek} onPeek={doPeek} face={FACE_IMG[(level.id * 5 + i * 7) % FACE_IMG.length]} />
         ))}
       </View>
       <View style={styles.diningCounter} />
@@ -310,7 +311,8 @@ const styles = StyleSheet.create({
   recipeRow: { flexDirection: 'row', backgroundColor: COLORS.cream2, borderRadius: 10, paddingHorizontal: 4, paddingVertical: 1, marginTop: 2 },
   recipeIng: { fontSize: 19, marginHorizontal: 1 },
   happy: { fontSize: 38 },
-  face: { fontSize: 60, marginTop: 8 },
+  face: { width: 76, height: 76, marginTop: 10 },
+  faceDone: { opacity: 0.95 },
   counterArea: { alignItems: 'center' },
   plateWrap: { alignItems: 'center', marginBottom: 8 },
   plateShadow: { position: 'absolute', bottom: -8, width: 210, height: 26, borderRadius: 100, backgroundColor: 'rgba(90,46,18,0.3)' },
