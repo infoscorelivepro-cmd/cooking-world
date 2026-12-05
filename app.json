@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "Cooking World",
+    "slug": "cooking-world",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#1a0f0a"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.cookingworld.game"
+    },
+    "android": {
+      "package": "com.cookingworld.game"
+    }
+  }
+}
